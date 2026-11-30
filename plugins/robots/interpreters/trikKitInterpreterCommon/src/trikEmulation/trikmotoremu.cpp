@@ -44,3 +44,8 @@ void trik::TrikMotorEmu::setPeriod(int uSec)
 {
 	Q_UNUSED(uSec)
 }
+
+int trik::TrikMotorEmu::period() const
+{
+	return 0;
+}

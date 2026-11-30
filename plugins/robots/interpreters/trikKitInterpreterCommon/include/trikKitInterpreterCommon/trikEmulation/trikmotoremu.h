@@ -51,6 +51,9 @@ public Q_SLOTS:
 	void brake(int durationMs = 500) override;
 	void setPeriod(int uSec = 20000) override;
 
+	/// Returns 0, because the 2D model has no PWM. Scripts can use it to detect the simulator.
+	int period() const;
+
 private:
 	kitBase::robotModel::robotParts::Motor *mMotor;
 };
