@@ -65,6 +65,16 @@ void FolderCompressor::decompressFolder(const QString &sourceFile, const QString
 	}
 }
 
+bool FolderCompressor::decompressFile(const QString &sourceFile, const QString &fileName,
+	const QString &destinationFolder)
+{
+	if (!QFile(sourceFile).exists() || !QDir().mkpath(destinationFolder)) {
+		return false;
+	}
+
+	return !JlCompress::extractFile(sourceFile, fileName, destinationFolder + "/" + fileName).isEmpty();
+}
+
 void FolderCompressor::decompressFolderOld(const QString &sourceFile, const QString &destinationFolder)
 {
 	QDir dir;

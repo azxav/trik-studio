@@ -35,6 +35,10 @@ public:
 	/// @returns true if operation was successful.
 	static void decompressFolder(const QString &sourceFile, const QString &destinationFolder);
 
+	/// Extracts one file from the compressed (zip) file into destination folder.
+	/// @returns true if operation was successful.
+	static bool decompressFile(const QString &sourceFile, const QString &fileName, const QString &destinationFolder);
+
 private:
 	/// Creating is prohibited, utility class instances can not be created.
 	FolderCompressor() = delete;

@@ -288,3 +288,10 @@ void Serializer::decompressFile(const QString &fileName)
 {
 	FolderCompressor::decompressFolder(fileName, mWorkingDir);
 }
+
+void Serializer::decompressMetaInfo(const QString &fileName)
+{
+	if (!FolderCompressor::decompressFile(fileName, "metaInfo.xml", mWorkingDir)) {
+		decompressFile(fileName);
+	}
+}

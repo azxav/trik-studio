@@ -14,7 +14,18 @@
 
 #include "repoApiTest.h"
 
+#include <QtCore/QFile>
 #include <QtCore/QPointF>
+
+#ifdef TS_USE_SYSTEM_QUAZIP
+#	include <quazip5/quazip.h>
+#	include <quazip5/quazipfile.h>
+#else
+#	include <quazip/quazip.h>
+#	include <quazip/quazipfile.h>
+#endif
+
+#include <qrrepo/exceptions/qrrepoException.h>
 
 using namespace qrTest;
 using namespace qrRepo;
@@ -43,4 +54,55 @@ TEST_F(RepoApiTest, graphicalPartPropertyTest)
 	QPointF const position = mRepoApi->graphicalPartProperty(graphicalElement, 0, "position").toPointF();
 	ASSERT_FLOAT_EQ(10.0, position.x());
 	ASSERT_FLOAT_EQ(20.0, position.y());
+}
+
+TEST_F(RepoApiTest, savedMetaInformationTest)
+{
+	const QString saveFile = "savedMetaInformationTest.qrs";
+	mRepoApi->setMetaInformation("RobotsMetamodelVersion", "2099.1.0");
+	ASSERT_TRUE(mRepoApi->saveTo(saveFile));
+
+	const QHash<QString, QVariant> metaInformation = mRepoApi->savedMetaInformation(saveFile);
+	EXPECT_EQ("2099.1.0", metaInformation.value("RobotsMetamodelVersion").toString());
+	QFile::remove(saveFile);
+}
+
+TEST_F(RepoApiTest, savedMetaInformationOfBadFileTest)
+{
+	EXPECT_TRUE(mRepoApi->savedMetaInformation("nonexistentFile.qrs").isEmpty());
+
+	const QString corruptFile = "savedMetaInformationCorrupt.qrs";
+	QFile file(corruptFile);
+	ASSERT_TRUE(file.open(QIODevice::WriteOnly));
+	file.write("not a save file");
+	file.close();
+	EXPECT_TRUE(mRepoApi->savedMetaInformation(corruptFile).isEmpty());
+	QFile::remove(corruptFile);
+}
+
+TEST_F(RepoApiTest, savedMetaInformationOfUnreadableSaveTest)
+{
+	const QString saveFile = "savedMetaInformationUnreadable.qrs";
+	mRepoApi->setMetaInformation("RobotsMetamodelVersion", "2099.1.0");
+	ASSERT_TRUE(mRepoApi->saveTo(saveFile));
+
+	// Simulates a save from a newer version: it has an entry that this version cannot decompress.
+	{
+		QuaZip zip(saveFile);
+		ASSERT_TRUE(zip.open(QuaZip::mdAdd));
+		QuaZipFile entry(&zip);
+		QuaZipNewInfo info("tree/newerFormatEntry");
+		// Raw data that is not a valid deflate stream (reserved block type).
+		const QByteArray data("ÿÿÿÿ", 4);
+		info.uncompressedSize = static_cast<quint64>(data.size());
+		ASSERT_TRUE(entry.open(QIODevice::WriteOnly, info, nullptr, 0, Z_DEFLATED, Z_DEFAULT_COMPRESSION, true));
+		entry.write(data);
+		entry.close();
+		zip.close();
+	}
+
+	EXPECT_THROW(mRepoApi->open(saveFile), QrRepoException);
+	const QHash<QString, QVariant> metaInformation = mRepoApi->savedMetaInformation(saveFile);
+	EXPECT_EQ("2099.1.0", metaInformation.value("RobotsMetamodelVersion").toString());
+	QFile::remove(saveFile);
 }

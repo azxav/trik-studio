@@ -31,6 +31,25 @@ public:
 	/// Performs validation and convertion of models due to editor versions that created them.
 	bool validateCurrentProject();
 
+	/// Checks editor versions stored in the given save file without opening it.
+	/// Returns false and sets error message if the save was made by a newer version of some installed editor.
+	bool validateSaveFileVersion(const QString &saveFile);
+
+	/// Returns saved version of the first editor whose version in @p savedVersions is newer than
+	/// its version in @p installedVersions. Returns invalid version if there is no such editor.
+	static Version newerSaveVersion(const QMap<Id, Version> &savedVersions,
+		const QMap<Id, Version> &installedVersions)
+	{
+		for (auto it = savedVersions.cbegin(); it != savedVersions.cend(); ++it) {
+			const Version installedVersion = installedVersions.value(it.key());
+			if (it.value().isValid() && installedVersion.isValid() && installedVersion < it.value()) {
+				return it.value();
+			}
+		}
+
+		return Version();
+	}
+
 	QString errorMessage() const;
 
 	bool converted() const;

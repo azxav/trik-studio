@@ -87,6 +87,9 @@ protected:
 	virtual bool checkVersions();
 	bool checkForUnknownElements();
 
+	/// Shows error and returns false if the given save file was made by a newer version of some editor.
+	bool checkSaveFileVersion(const QString &fileName);
+
 	virtual void refreshApplicationStateAfterSave();
 	virtual void refreshApplicationStateAfterOpen();
 
