@@ -40,10 +40,24 @@ StartWidget::StartWidget(MainWindow *mainWindow, ProjectManager *projectManager,
 	setStyleSheet(BrandManager::styles()->startTabSubstrateBackgroundStyle());
 	QWidget *const mainWidget = createMainWidget();
 
+	auto *const contentsLayout = new QHBoxLayout;
+	contentsLayout->addStretch(1);
+	contentsLayout->addWidget(mainWidget, 10);
+	contentsLayout->addStretch(1);
+
+	auto *const contents = new QWidget;
+	contents->setLayout(contentsLayout);
+
+	// On low-resolution screens the page may not fit, then it gets scroll bars instead of
+	// making the main window larger than the screen.
+	auto *const scrollArea = new QScrollArea;
+	scrollArea->setFrameShape(QFrame::NoFrame);
+	scrollArea->setWidgetResizable(true);
+	scrollArea->setWidget(contents);
+
 	auto *const mainLayout = new QHBoxLayout;
-	mainLayout->addStretch(1);
-	mainLayout->addWidget(mainWidget, 10);
-	mainLayout->addStretch(1);
+	mainLayout->setContentsMargins(0, 0, 0, 0);
+	mainLayout->addWidget(scrollArea);
 	setLayout(mainLayout);
 }
 
@@ -81,6 +95,7 @@ QWidget *StartWidget::createHeader()
 {
 	auto *const appName = new QLabel(BrandManager::applicationName());
 	appName->setStyleSheet(BrandManager::styles()->startTabLabelLevel1Style());
+	appName->setWordWrap(true);
 
 	auto *const appLogo = new QLabel;
 	appLogo->setFixedSize(300, 150);
@@ -93,7 +108,7 @@ QWidget *StartWidget::createHeader()
 	logoLayout->addStretch();
 
 	auto *const headerLayout = new QHBoxLayout;
-	headerLayout->addLayout(logoLayout);
+	headerLayout->addLayout(logoLayout, 1);
 	headerLayout->addStretch();
 	headerLayout->addWidget(appLogo);
 

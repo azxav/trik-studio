@@ -31,6 +31,11 @@ public:
 	/// Widget passed to this method will be highlighted on mouse hover over this button
 	void bindHighlightedOnHover(QWidget *const widget);
 
+	/// QPushButton ignores its child layout when it computes size hints, so the icon and the text
+	/// overlap when the button gets small. These take the layout into account.
+	QSize sizeHint() const override;
+	QSize minimumSizeHint() const override;
+
 protected:
 	void enterEvent(QEvent *event) override;
 	void leaveEvent(QEvent *event) override;

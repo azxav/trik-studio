@@ -56,6 +56,10 @@ protected:
 	virtual QString sizeKey() const;
 
 private:
+	/// Shrinks and moves the dialog so that it is fully inside the available area of its screen.
+	/// Saved geometry can be larger than a low-resolution screen, then dialog buttons go off-screen.
+	void fitIntoScreen();
+
 	const QString mId;
 	bool mSerializationSuspended = false;
 };
