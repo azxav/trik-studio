@@ -353,6 +353,20 @@ void PaletteTree::refreshUserPalettes()
 	}
 }
 
+Qt::DropAction PaletteTree::execDrag(QDrag *drag, Qt::DropActions supportedActions)
+{
+	mDragInProgress = true;
+	const Qt::DropAction result = drag->exec(supportedActions);
+	mDragInProgress = false;
+	Q_EMIT dragFinished();
+	return result;
+}
+
+bool PaletteTree::isDragInProgress() const
+{
+	return mDragInProgress;
+}
+
 void PaletteTree::customizeExplosionTitles(const QString &userGroupTitle, const QString &userGroupDescription)
 {
 	for (PaletteTreeWidgets *const tree : mEditorsTrees) {

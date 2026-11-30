@@ -110,14 +110,32 @@ void PaletteTreeWidgets::initEditorTree()
 void PaletteTreeWidgets::initUserTree()
 {
 	refreshUserPalette();
-	connect(&mMainWindow->models().exploser(), &models::Exploser::explosionsSetCouldChange, this,
-		[&]() { refreshUserPaletteHandler(true); });
+	connect(&mMainWindow->models().exploser(), &models::Exploser::explosionsSetCouldChange, this, [this]() {
+		// A rebuild deletes palette elements, so it must not run while one of them is the drag source.
+		if (mParentPalette->isDragInProgress()) {
+			mUserPaletteRefreshPending = true;
+		} else {
+			refreshUserPalette(true);
+		}
+	});
+
+	// Queued, because the drag source is still on the call stack when the drag finishes.
+	connect(
+		mParentPalette, &PaletteTree::dragFinished, this,
+		[this]() {
+			if (mUserPaletteRefreshPending) {
+				mUserPaletteRefreshPending = false;
+				refreshUserPalette(true);
+			}
+		},
+		Qt::QueuedConnection);
 }
 
 void PaletteTreeWidgets::addTopItemType(const PaletteElement &data, QTreeWidget *tree)
 {
 	auto *item = new QTreeWidgetItem;
-	auto *element = new DraggableElement(*mMainWindow, data, mParentPalette->iconsView(), *mEditorManager);
+	auto *element =
+		new DraggableElement(*mMainWindow, *mParentPalette, data, mParentPalette->iconsView(), *mEditorManager);
 
 	mPaletteElements.insert(data.id(), element);
 
@@ -237,15 +255,6 @@ void PaletteTreeWidgets::customizeExplosionTitles(const QString &userGroupTitle,
 {
 	mUserGroupTitle = userGroupTitle;
 	mUserGroupDescription = userGroupDescription;
-}
-
-void PaletteTreeWidgets::refreshUserPaletteHandler(bool force)
-{
-	if (mUserTree->readyToRefresh()) {
-		refreshUserPalette(force);
-		return;
-	}
-	connect(mUserTree, &PaletteTreeWidget::signalReadyToRefresh, this, [=]() { refreshUserPalette(force); });
 }
 
 void PaletteTreeWidgets::refreshUserPalette(bool force)

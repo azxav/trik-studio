@@ -47,14 +47,14 @@ using namespace gui;
 
 const int gestureTipSize = 30;
 
-DraggableElement::DraggableElement(MainWindow &mainWindow, const PaletteElement &data, bool iconsOnly,
-	const EditorManagerInterface &editorManagerProxy, QWidget *parent)
+DraggableElement::DraggableElement(MainWindow &mainWindow, PaletteTree &palette, const PaletteElement &data,
+	bool iconsOnly, const EditorManagerInterface &editorManagerProxy, QWidget *parent)
 	: QWidget(parent)
 	, mData(data)
 	, mEditorManagerProxy(editorManagerProxy)
 	, mMainWindow(mainWindow)
+	, mPalette(palette)
 {
-	readyForDelete = true;
 	auto *layout = new QHBoxLayout(this);
 	layout->setContentsMargins(0, 4, 0, 4);
 
@@ -94,11 +94,6 @@ DraggableElement::DraggableElement(MainWindow &mainWindow, const PaletteElement 
 	setCursor(Qt::OpenHandCursor);
 	setAttribute(Qt::WA_AcceptTouchEvents);
 	setObjectName(mData.name());
-}
-
-bool DraggableElement::getReadyForDelete() const
-{
-	return readyForDelete;
 }
 
 QIcon DraggableElement::icon() const
@@ -357,7 +352,6 @@ void DraggableElement::mousePressEvent(QMouseEvent *event)
 			menu->exec(QCursor::pos());
 		}
 	} else {
-		readyForDelete = false;
 		auto *drag = new QDrag(this);
 		drag->setMimeData(mimeData(elementId));
 
@@ -367,9 +361,7 @@ void DraggableElement::mousePressEvent(QMouseEvent *event)
 			drag->setPixmap(pixmap);
 		}
 
-		drag->exec(Qt::CopyAction);
-		readyForDelete = true;
-		Q_EMIT signalReadyForDelete();
+		mPalette.execDrag(drag, Qt::CopyAction);
 	}
 }
 

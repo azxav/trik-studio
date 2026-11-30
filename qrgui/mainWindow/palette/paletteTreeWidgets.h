@@ -67,8 +67,6 @@ public:
 	/// Rereads user blocks information.
 	void refreshUserPalette(bool force = false);
 
-	void refreshUserPaletteHandler(bool force = false);
-
 	/// Sets user palette header and description.
 	void customizeExplosionTitles(const QString &userGroupTitle, const QString &userGroupDescription);
 
@@ -95,6 +93,9 @@ private:
 
 	QString mUserGroupTitle;
 	QString mUserGroupDescription;
+
+	/// Explosions changed during a drag; the user palette rebuilds when the drag ends.
+	bool mUserPaletteRefreshPending {false};
 };
 
 }
