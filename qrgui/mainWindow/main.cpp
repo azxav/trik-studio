@@ -25,6 +25,7 @@
 #include <qrkernel/platformInfo.h>
 
 #include "mainWindow/mainWindow.h"
+#include "mainWindow/commandLineFileToOpen.h"
 #include "thirdparty/windowsmodernstyle.h"
 
 #include "qrealApplication.h"
@@ -129,12 +130,7 @@ int main(int argc, char *argv[])
 			SettingsManager::instance()->loadSettings(settingsFileName);
 		}
 
-		for (const QString &argument : app->arguments()) {
-			if (argument.endsWith(".qrs") || argument.endsWith(".qrs'") || argument.endsWith(".qrs\"")) {
-				fileToOpen = argument;
-				break;
-			}
-		}
+		fileToOpen = commandLineFileToOpen(app->arguments());
 	}
 
 	const QDir logsDir(PlatformInfo::invariantSettingsPath("pathToLogs"));
